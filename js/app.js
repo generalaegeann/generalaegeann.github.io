@@ -353,8 +353,9 @@
   }
   function seedLinks() { return (S.links || []).map((l, i) => normLink({ id: `seed${i}`, ...l })); }
   function loadLinks() {
-    const saved = store.get('myspace.links', null);
-    L.items = (Array.isArray(saved) ? saved : seedLinks()).map(normLink);
+        /* Ziyaretçiler link listesini değiştiremez: liste sadece js/data.js'den gelir. */
+    store.del('myspace.links');
+    L.items = seedLinks();
   }
   function saveLinks() { store.set('myspace.links', L.items); renderLinksCard(); renderLinksMenu(); }
   function categories() {
@@ -376,7 +377,7 @@
     const q = L.q.trim().toLowerCase();
     let list = L.items.filter((l) => (L.filter === 'all' ? true : L.filter === 'fav' ? l.fav : l.category === L.filter.slice(4)));
     if (q) list = list.filter((l) => `${l.name} ${l.url} ${l.category} ${l.desc}`.toLowerCase().includes(q));
-    const canDrag = L.edit && L.filter === 'all' && !q;
+    const canDrag = false;
     const grid = $('#lkGrid');
     grid.classList.toggle('editing', L.edit);
     grid.innerHTML = list.length ? list.map((l) => `
@@ -384,21 +385,12 @@
         <a class="lk" href="${u(l.url)}" target="_blank" rel="noopener" data-lid="${esc(l.id)}" title="${esc(l.desc || l.url)}"${canDrag ? ' draggable="false"' : ''}>
           ${linkIcon(l)}<span class="lk-name">${esc(l.name)}</span><span class="lk-cat">${esc(l.category)}</span>
         </a>
-        <button type="button" class="lk-fav" data-fav="${esc(l.id)}" aria-pressed="${l.fav}" aria-label="${l.fav ? 'Favorilerden çıkar' : 'Favorilere ekle'}: ${esc(l.name)}">${ico('star')}</button>
-        <div class="lk-actions">
-          <button type="button" data-edit="${esc(l.id)}" aria-label="Düzenle: ${esc(l.name)}">${ico('edit')}</button>
-          ${canDrag ? '<span class="grip" aria-hidden="true">⠿</span>' : ''}
-          <button type="button" data-del="${esc(l.id)}" aria-label="Sil: ${esc(l.name)}">${ico('trash')}</button>
-        </div>
       </div>`).join('')
       : `<div class="lk-empty">&gt; 0 file(s) found${L.q ? ` for "${esc(L.q)}"` : ''}</div>`;
 
     let foot = `${list.length} object(s) · ${cats.length} categories`;
     if (L.edit) foot += canDrag ? ' · sürükleyerek sırala' : ' · sıralamak için "All" seç ve aramayı temizle';
     $('#lkFoot').textContent = foot;
-    $('#lkEdit').setAttribute('aria-pressed', String(L.edit));
-    $('.lk-admin').hidden = !L.edit;
-    $('#lkHint').hidden = !L.edit;
   }
   function setEdit(on) { L.edit = on; renderLinks(); updateChecks(); }
 
@@ -478,7 +470,6 @@
 
   function bindLinks() {
     $('#lkSearch').addEventListener('input', (e) => { L.q = e.target.value; renderLinks(); });
-    $('#lkEdit').addEventListener('click', () => setEdit(!L.edit));
     $('#lkChips').addEventListener('click', (e) => {
       const b = e.target.closest('[data-filter]'); if (!b) return;
       L.filter = b.dataset.filter; renderLinks();
@@ -541,12 +532,14 @@
       .map((ln) => (ln.trim().startsWith('//') ? `<span class="cm">${esc(ln)}</span>` : esc(ln))).join('\n')
       + '<span class="cursor" aria-hidden="true"></span>';
     $('#bio').textContent = p.bio || '';
-    const soc = [
-      ['tiktok', S.tiktok && S.tiktok.username, S.tiktok && S.tiktok.profileUrl],
-      ['letterboxd', S.letterboxd && S.letterboxd.username, S.letterboxd && S.letterboxd.profileUrl],
-      ['spotify', 'spotify', S.spotify && S.spotify.profileUrl]
-    ].filter((s) => safeUrl(s[2]));
-    $('#socials').innerHTML = soc.map(([k, label, url]) => `<a class="chip" href="${u(url)}" target="_blank" rel="noopener">${BRAND[k]}${esc(label || k)}</a>`).join('');
+    const soc = Array.isArray(S.socials) && S.socials.length
+      ? S.socials.map((s) => [s.icon, s.label, s.url])
+      : [
+        ['tiktok', S.tiktok && S.tiktok.username, S.tiktok && S.tiktok.profileUrl],
+        ['letterboxd', S.letterboxd && S.letterboxd.username, S.letterboxd && S.letterboxd.profileUrl],
+        ['spotify', 'spotify', S.spotify && S.spotify.profileUrl]
+      ];
+    $('#socials').innerHTML = soc.filter((s) => safeUrl(s[2])).map(([k, label, url]) => `<a class="chip" href="${u(url)}" target="_blank" rel="noopener">${BRAND[k] || ''}${esc(label || k)}</a>`).join('');
   }
 
   function renderCards() {
@@ -613,15 +606,35 @@
       <button type="button" class="btn primary" data-view-btn="links">${ico('folder')}open archive</button>`;
   }
 
+  /* Son dinlenen şarkı: Last.fm (Spotify'ı Last.fm'e bağlayınca otomatik gelir) */
+  const LF = { track: null, live: false };
+  async function pollLastfm() {
+    const c = (S.spotify && S.spotify.lastfm) || {};
+    if (!c.user || !c.apiKey) return;
+    try {
+      const r = await fetch(`https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=${encodeURIComponent(c.user)}&api_key=${encodeURIComponent(c.apiKey)}&format=json&limit=1`);
+      const d = await r.json();
+      const t = d && d.recenttracks && d.recenttracks.track;
+      const tr = Array.isArray(t) ? t[0] : t;
+      if (!tr) return;
+      const img = ((tr.image || []).slice(-1)[0] || {})['#text'] || '';
+      LF.live = !!(tr['@attr'] && tr['@attr'].nowplaying);
+      LF.track = { track: tr.name, artist: (tr.artist && tr.artist['#text']) || '', cover: img.includes('2a96cbd8b46e442fc41c2b86b821562f') ? '' : img, url: tr.url };
+      renderMusic();
+    startLastfm();
+    } catch (e) { /* ağ hatası: statik karta düş */ }
+  }
+  function startLastfm() { pollLastfm(); setInterval(pollLastfm, 60000); }
+
   function renderMusic() {
-    const sp = S.spotify || {}; const np = sp.nowPlaying || {};
-    const emb = spEmbed(sp.embed);
+    const sp = S.spotify || {}; const np = LF.track || sp.nowPlaying || {};
+    const emb = LF.track ? '' : spEmbed(sp.embed);
     $('#music').innerHTML = emb
       ? `<div class="np-label">${BRAND.spotify}<span>${esc(sp.label || 'spotify')}</span></div>${spFrame(emb)}`
       : `<div class="np">
           <div class="cover">${np.cover ? `<img src="${esc(np.cover)}" alt="${esc(np.track || '')} albüm kapağı">` : '<div class="vinyl" aria-hidden="true"><span></span></div>'}</div>
           <div class="np-info">
-            <div class="np-label">${BRAND.spotify}<span>${esc(sp.label || 'now playing')}</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
+            <div class="np-label">${BRAND.spotify}<span>${esc(LF.track ? (LF.live ? 'now playing' : 'last played') : (sp.label || 'now playing'))}</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
             <div class="np-track">${esc(np.track || '—')}</div>
             <div class="np-artist">${esc(np.artist || '')}</div>
             <a class="btn" href="${u(np.url || sp.profileUrl)}" target="_blank" rel="noopener">${ico('ext')}open in spotify</a>
@@ -727,14 +740,8 @@
     switch (a) {
       case 'view': show(arg); break;
       case 'links': L.filter = arg && arg !== 'all' ? arg : 'all'; L.q = ''; $('#lkSearch').value = ''; show('links'); break;
-      case 'link':
-        if (arg === 'new') { show('links'); if (!L.edit) setEdit(true); linkForm(); }
-        else if (arg === 'import') importLinks();
-        else if (arg === 'export') exportLinks();
-        else if (arg === 'editmode') { show('links'); setEdit(!L.edit); }
-        else if (arg === 'reset') resetLinks();
-        break;
-      case 'fate': if (arg === 'roll') roll(); else clearHistory(); break;
+      case 'link': break; /* düzenleme komutları kapalı */
+            case 'fate': if (arg === 'roll') roll(); else clearHistory(); break;
       case 'toggle': toggle(arg); break;
       case 'help': if (arg === 'fate') fateTableDialog(); else keysDialog(); break;
       case 'sys': shutdown(); break;

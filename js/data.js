@@ -29,6 +29,14 @@ window.SITE = {
     ]
   },
 
+  /* ---------- SOSYAL HESAPLAR (profil kartındaki butonlar) ----------
+     icon: tiktok, letterboxd, spotify, youtube, instagram, x, steam, github */
+  socials: [
+    { icon: "tiktok",     label: "@kullanici_adi", url: "https://www.tiktok.com/" },
+    { icon: "letterboxd", label: "kullanici_adi",  url: "https://letterboxd.com/" },
+    { icon: "spotify",    label: "spotify",        url: "https://open.spotify.com/" }
+  ],
+
   /* ---------- TikTok.exe ---------- */
   tiktok: {
     username: "@kullanici_adi",
@@ -67,6 +75,9 @@ window.SITE = {
   spotify: {
     profileUrl: "https://open.spotify.com/",
     embed: "",
+    // Son dinlenen şarkı için: Spotify'ı last.fm hesabına bağla, sonra buraya
+    // last.fm kullanıcı adını ve ücretsiz API anahtarını (last.fm/api) yaz.
+    lastfm: { user: "", apiKey: "" },
     label: "now playing",
     nowPlaying: { track: "Track Name", artist: "Artist Name", cover: "", url: "https://open.spotify.com/" },
     playlists: [

@@ -25,19 +25,13 @@
       <div class="menu">
         <button type="button" aria-haspopup="true" aria-expanded="false">File</button>
         <div class="dropdown">
-          <button type="button" data-cmd="link:new">New link…</button>
-          <button type="button" data-cmd="link:import">Import links…</button>
-          <button type="button" data-cmd="link:export">Export links</button>
-          <hr>
           <button type="button" data-cmd="sys:shutdown">Shut down…</button>
         </div>
       </div>
       <div class="menu">
         <button type="button" aria-haspopup="true" aria-expanded="false">Edit</button>
         <div class="dropdown">
-          <button type="button" data-cmd="link:editmode">Edit links <span data-check="edit"></span></button>
           <button type="button" data-cmd="fate:clear">Clear roll history</button>
-          <button type="button" data-cmd="link:reset">Reset links…</button>
         </div>
       </div>
       <div class="menu">
@@ -171,14 +165,7 @@
               <span class="ni" data-ico="search"></span>
               <input id="lkSearch" type="search" placeholder="search links..." aria-label="Bağlantılarda ara" autocomplete="off">
             </label>
-            <button type="button" class="btn" id="lkEdit" aria-pressed="false">edit mode</button>
-            <span class="lk-admin" hidden>
-              <button type="button" class="btn primary" data-cmd="link:new">+ new</button>
-              <button type="button" class="btn" data-cmd="link:import">import</button>
-              <button type="button" class="btn" data-cmd="link:export">export</button>
-            </span>
           </div>
-          <p class="lk-hint" id="lkHint" hidden>// Değişiklikler bu tarayıcıda saklanır. Herkes için yayınlamak istediğinde <b>export</b> ile links.json al ve içeriği js/data.js içindeki <code>links</code> listesine yapıştır.</p>
           <div class="chips" id="lkChips" role="toolbar" aria-label="Kategoriler"></div>
           <div class="lk-grid" id="lkGrid"></div>
           <div class="lk-foot" id="lkFoot"></div>
@@ -239,7 +226,6 @@
 </div>
 
 <div id="layer"></div>
-<input type="file" id="importFile" accept="application/json,.json" hidden>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="js/data.js"></script>
