@@ -606,25 +606,62 @@
       <button type="button" class="btn primary" data-view-btn="links">${ico('folder')}open archive</button>`;
   }
 
-  /* Son dinlenen şarkı: Last.fm (Spotify'ı Last.fm'e bağlayınca otomatik gelir) */
+  /* Canlı veri: js/data.js içindeki liveApi adresindeki küçük Worker'dan gelir
+     (TikTok son video · Letterboxd son log · Spotify son çalınan). Adres boşsa
+     veya hata olursa data.js'deki elle girilmiş içerik gösterilir. */
   const LF = { track: null, live: false };
-  async function pollLastfm() {
-    const c = (S.spotify && S.spotify.lastfm) || {};
-    if (!c.user || !c.apiKey) return;
-    try {
-      const r = await fetch(`https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=${encodeURIComponent(c.user)}&api_key=${encodeURIComponent(c.apiKey)}&format=json&limit=1`);
-      const d = await r.json();
-      const t = d && d.recenttracks && d.recenttracks.track;
-      const tr = Array.isArray(t) ? t[0] : t;
-      if (!tr) return;
-      const img = ((tr.image || []).slice(-1)[0] || {})['#text'] || '';
-      LF.live = !!(tr['@attr'] && tr['@attr'].nowplaying);
-      LF.track = { track: tr.name, artist: (tr.artist && tr.artist['#text']) || '', cover: img.includes('2a96cbd8b46e442fc41c2b86b821562f') ? '' : img, url: tr.url };
-      renderMusic();
-    startLastfm();
-    } catch (e) { /* ağ hatası: statik karta düş */ }
+  function applyLiveTiktok(t) {
+    if (!t || !t.url) return;
+    const tt = (S.tiktok = S.tiktok || {});
+    tt.latest = Object.assign({}, tt.latest, t);
+    const box = $('#w-tiktok .win-body'); if (!box) return;
+    const a = $('.thumb', box); const p = $('p', box);
+    if (a) {
+      a.href = safeUrl(t.url) ? t.url : a.href;
+      a.classList.toggle('noise', !t.cover);
+      const old = $('img', a); if (old) old.remove();
+      if (t.cover) {
+        const im = document.createElement('img');
+        im.alt = ''; im.referrerPolicy = 'no-referrer';
+        im.onerror = () => { im.remove(); a.classList.add('noise'); };
+        im.src = t.cover; a.prepend(im);
+      }
+      let st = $('.stamp', a);
+      if (t.date) { if (!st) { st = document.createElement('span'); st.className = 'stamp'; a.append(st); } st.textContent = t.date; }
+    }
+    if (p) p.textContent = t.caption || '';
   }
-  function startLastfm() { pollLastfm(); setInterval(pollLastfm, 60000); }
+  function applyLiveLetterboxd(r) {
+    if (!r || !r.film) return;
+    const lb = (S.letterboxd = S.letterboxd || {});
+    lb.reviews = [r].concat((lb.reviews || []).filter((x) => x.film !== r.film));
+    const box = $('#w-lbx .win-body'); if (!box) return;
+    const rv = $('.review', box); const btn = $('a.btn', box);
+    if (rv) {
+      rv.innerHTML = `${poster(r)}
+        <div>
+          <div class="rv-title">${esc(r.film)} <span class="yr">${esc(r.year || '')}</span></div>
+          <div class="stars" aria-label="${esc(r.rating ?? 0)} / 5">${stars(r.rating)}</div>
+          ${r.excerpt ? `<p class="rv-ex">“${esc(r.excerpt)}”</p>` : `<p class="rv-ex">${esc(r.date || '')}</p>`}
+        </div>`;
+    }
+    if (btn && safeUrl(r.url)) btn.href = r.url;
+    const h = $('.card-head b', box); if (h) h.textContent = 'last logged';
+  }
+  async function pollLive() {
+    if (!S.liveApi) return;
+    try {
+      const r = await fetch(S.liveApi, { cache: 'no-store' });
+      if (!r.ok) return;
+      const d = await r.json();
+      applyLiveTiktok(d.tiktok);
+      applyLiveLetterboxd(d.letterboxd);
+      if (d.spotify && d.spotify.track) {
+        LF.live = !!d.spotify.live; LF.track = d.spotify; renderMusic();
+      }
+    } catch (e) { /* ağ hatası: statik kartlar kalır */ }
+  }
+  function startLive() { pollLive(); setInterval(pollLive, 60000); }
 
   function renderMusic() {
     const sp = S.spotify || {}; const np = LF.track || sp.nowPlaying || {};
@@ -1455,6 +1492,7 @@
     renderCards();
     renderLinksCard();
     renderMusic();
+    startLive();
     renderBlog();
     renderMedia();
     renderAbout();

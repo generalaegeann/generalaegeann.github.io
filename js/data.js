@@ -11,6 +11,12 @@
 
 window.SITE = {
 
+  /* ---------- CANLI VERİ ----------
+     Worker'ının adresini yaz (kurulum: SETUP.md). Doluysa TikTok son video,
+     Letterboxd son log ve Spotify son çalınan şarkı otomatik güncellenir.
+     Boşsa aşağıdaki elle girilmiş içerik görünür. */
+  liveApi: "",   // örn: "https://my-space-live.KULLANICI.workers.dev/"
+
   /* ---------- PROFİL (user://me penceresi) ---------- */
   profile: {
     name: "user",
@@ -77,9 +83,6 @@ window.SITE = {
   spotify: {
     profileUrl: "https://open.spotify.com/user/11178690426",
     embed: "",
-    // Son dinlenen şarkı için: Spotify'ı last.fm hesabına bağla, sonra buraya
-    // last.fm kullanıcı adını ve ücretsiz API anahtarını (last.fm/api) yaz.
-    lastfm: { user: "", apiKey: "" },
     label: "now playing",
     nowPlaying: { track: "Track Name", artist: "Artist Name", cover: "", url: "https://open.spotify.com/" },
     playlists: [
