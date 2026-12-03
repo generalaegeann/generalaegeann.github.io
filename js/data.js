@@ -32,19 +32,21 @@ window.SITE = {
   /* ---------- SOSYAL HESAPLAR (profil kartındaki butonlar) ----------
      icon: tiktok, letterboxd, spotify, youtube, instagram, x, steam, github */
   socials: [
-    { icon: "tiktok",     label: "@kullanici_adi", url: "https://www.tiktok.com/" },
-    { icon: "letterboxd", label: "kullanici_adi",  url: "https://letterboxd.com/" },
-    { icon: "spotify",    label: "spotify",        url: "https://open.spotify.com/" }
+    { icon: "tiktok",     label: "@generalaegean", url: "https://www.tiktok.com/@generalaegean" },
+    { icon: "instagram",  label: "ege_aksakal",    url: "https://www.instagram.com/ege_aksakal/" },
+    { icon: "letterboxd", label: "generalaegean",  url: "https://letterboxd.com/generalaegean/" },
+    { icon: "steam",      label: "steam",          url: "https://steamcommunity.com/profiles/76561198416405256/" },
+    { icon: "spotify",    label: "spotify",        url: "https://open.spotify.com/user/11178690426" }
   ],
 
   /* ---------- TikTok.exe ---------- */
   tiktok: {
-    username: "@kullanici_adi",
-    profileUrl: "https://www.tiktok.com/",
+    username: "@generalaegean",
+    profileUrl: "https://www.tiktok.com/@generalaegean",
     latest: {
       caption: "Son videonun açıklaması buraya gelecek.",
       cover: "",                      // son videonun kapak görseli
-      url: "https://www.tiktok.com/", // son videonun bağlantısı
+      url: "https://www.tiktok.com/@generalaegean", // son videonun bağlantısı
       date: "2026-11-28"
     }
   },
@@ -53,8 +55,8 @@ window.SITE = {
      İlk sıradaki inceleme "son inceleme" olarak gösterilir.
      rating: 0–5 arası, yarım puan için .5 kullan. */
   letterboxd: {
-    username: "kullanici_adi",
-    profileUrl: "https://letterboxd.com/",
+    username: "generalaegean",
+    profileUrl: "https://letterboxd.com/generalaegean/",
     reviews: [
       { film: "Stalker", year: 1979, rating: 4.5, poster: "", url: "https://letterboxd.com/",
         excerpt: "Örnek inceleme. Kendi Letterboxd incelemenden kısa bir alıntıyla değiştir.", date: "2026-11-30" },
@@ -73,7 +75,7 @@ window.SITE = {
      (örn: https://open.spotify.com/playlist/XXXX). Doluysa
      Spotify'ın kendi oynatıcısı gösterilir; boşsa nowPlaying kartı. */
   spotify: {
-    profileUrl: "https://open.spotify.com/",
+    profileUrl: "https://open.spotify.com/user/11178690426",
     embed: "",
     // Son dinlenen şarkı için: Spotify'ı last.fm hesabına bağla, sonra buraya
     // last.fm kullanıcı adını ve ücretsiz API anahtarını (last.fm/api) yaz.
@@ -110,18 +112,22 @@ window.SITE = {
      fav: true ise favorilerde ve ana sayfa kartında görünür */
   categories: ["Social", "Gaming", "Movies", "Music", "Reading", "Tools", "Websites", "Other"],
   links: [
-    { name: "TikTok",          url: "https://www.tiktok.com/",      category: "Social",   icon: "tiktok",     fav: true },
-    { name: "Instagram",       url: "https://www.instagram.com/",   category: "Social",   icon: "instagram" },
-    { name: "X",               url: "https://x.com/",               category: "Social",   icon: "x" },
-    { name: "YouTube",         url: "https://www.youtube.com/",     category: "Social",   icon: "youtube",    fav: true },
-    { name: "Steam",           url: "https://store.steampowered.com/", category: "Gaming", icon: "steam",     fav: true },
-    { name: "itch.io",         url: "https://itch.io/",             category: "Gaming",   icon: "" },
-    { name: "Letterboxd",      url: "https://letterboxd.com/",      category: "Movies",   icon: "letterboxd", fav: true },
-    { name: "Spotify",         url: "https://open.spotify.com/",    category: "Music",    icon: "spotify",    fav: true },
-    { name: "Goodreads",       url: "https://www.goodreads.com/",   category: "Reading",  icon: "" },
-    { name: "GitHub",          url: "https://github.com/",          category: "Tools",    icon: "github",     fav: true },
-    { name: "Internet Archive", url: "https://archive.org/",        category: "Websites", icon: "" },
-    { name: "Wikipedia",       url: "https://www.wikipedia.org/",   category: "Websites", icon: "" }
+    { name: "TikTok",           url: "https://www.tiktok.com/@generalaegean",   category: "Social",   icon: "tiktok",     fav: true },
+    { name: "Instagram",        url: "https://www.instagram.com/ege_aksakal/",  category: "Social",   icon: "instagram",  fav: true },
+    { name: "Pinterest",        url: "https://tr.pinterest.com/general_aegean/", category: "Social",  icon: "" },
+    { name: "Steam",            url: "https://steamcommunity.com/profiles/76561198416405256/", category: "Gaming", icon: "steam", fav: true },
+    { name: "Backloggd",        url: "https://backloggd.com/u/general_aegean/", category: "Gaming",   icon: "",           fav: true },
+    { name: "BoardGameGeek",    url: "https://boardgamegeek.com/profile/General_aegean/games", category: "Gaming", icon: "" },
+    { name: "itch.io",          url: "https://itch.io/",                        category: "Gaming",   icon: "" },
+    { name: "Letterboxd",       url: "https://letterboxd.com/generalaegean/",   category: "Movies",   icon: "letterboxd", fav: true },
+    { name: "IMDb",             url: "https://www.imdb.com/user/p.vnxbwoidyfarpfuariglrhghuq", category: "Movies", icon: "" },
+    { name: "Serializd",        url: "https://www.serializd.com/user/generalaegean/profile", category: "Movies", icon: "" },
+    { name: "MyAnimeList",      url: "https://myanimelist.net/profile/generalaegean", category: "Movies", icon: "", fav: true },
+    { name: "Spotify",          url: "https://open.spotify.com/user/11178690426", category: "Music",    icon: "spotify",    fav: true },
+    { name: "League of Comic Geeks", url: "https://leagueofcomicgeeks.com/profile/generalaegean/collection", category: "Reading", icon: "" },
+    { name: "Goodreads",        url: "https://www.goodreads.com/",              category: "Reading",  icon: "" },
+    { name: "Internet Archive", url: "https://archive.org/",                    category: "Websites", icon: "" },
+    { name: "Wikipedia",        url: "https://www.wikipedia.org/",              category: "Websites", icon: "" }
   ],
 
   /* ---------- FATE.exe içerik havuzları ---------- */
