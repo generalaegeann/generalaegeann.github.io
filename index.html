@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>my_space.exe</title>
+<meta name="description" content="my_space.exe — kişisel dijital alan: bağlantılar, filmler, müzik ve FATE.exe.">
+<meta name="theme-color" content="#050805">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,2 29,9.5 29,22.5 16,30 3,22.5 3,9.5' fill='%23140b24' stroke='%2300FF41' stroke-width='2'/%3E%3Ctext x='16' y='21' font-size='12' text-anchor='middle' fill='%2300FF41' font-family='monospace'%3E20%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="rain" aria-hidden="true"></canvas>
+<div class="crt" aria-hidden="true"></div>
+
+<!-- ============ ÜST MENÜ ÇUBUĞU ============ -->
+<header class="menubar">
+  <div class="mb-left">
+    <span class="mb-avatar" id="mbAvatar" aria-hidden="true"></span>
+    <span class="mb-brand">my_space.exe</span>
+    <nav class="menus" aria-label="Uygulama menüsü">
+      <div class="menu">
+        <button type="button" aria-haspopup="true" aria-expanded="false">File</button>
+        <div class="dropdown">
+          <button type="button" data-cmd="link:new">New link…</button>
+          <button type="button" data-cmd="link:import">Import links…</button>
+          <button type="button" data-cmd="link:export">Export links</button>
+          <hr>
+          <button type="button" data-cmd="sys:shutdown">Shut down…</button>
+        </div>
+      </div>
+      <div class="menu">
+        <button type="button" aria-haspopup="true" aria-expanded="false">Edit</button>
+        <div class="dropdown">
+          <button type="button" data-cmd="link:editmode">Edit links <span data-check="edit"></span></button>
+          <button type="button" data-cmd="fate:clear">Clear roll history</button>
+          <button type="button" data-cmd="link:reset">Reset links…</button>
+        </div>
+      </div>
+      <div class="menu">
+        <button type="button" aria-haspopup="true" aria-expanded="false">View</button>
+        <div class="dropdown">
+          <button type="button" data-cmd="view:home">Home <kbd>1</kbd></button>
+          <button type="button" data-cmd="view:media">Media <kbd>4</kbd></button>
+          <button type="button" data-cmd="view:blog">Blog <kbd>3</kbd></button>
+          <hr>
+          <button type="button" data-cmd="toggle:rain">Matrix rain <span data-check="rain"></span></button>
+          <button type="button" data-cmd="toggle:crt">CRT lines <span data-check="crt"></span></button>
+          <button type="button" data-cmd="toggle:sound">Sound <span data-check="sound"></span></button>
+        </div>
+      </div>
+      <div class="menu">
+        <button type="button" aria-haspopup="true" aria-expanded="false">Links</button>
+        <div class="dropdown" id="linksMenu"></div>
+      </div>
+      <div class="menu">
+        <button type="button" aria-haspopup="true" aria-expanded="false">Help</button>
+        <div class="dropdown">
+          <button type="button" data-cmd="view:about">About me <kbd>5</kbd></button>
+          <button type="button" data-cmd="help:fate">FATE.exe table</button>
+          <button type="button" data-cmd="help:keys">Shortcuts</button>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <div class="mb-right">
+    <button class="icon-btn" id="soundBtn" type="button" aria-pressed="false" aria-label="Ses"></button>
+    <time id="clock"></time>
+  </div>
+</header>
+
+<div class="desktop">
+  <!-- ============ SOL SÜTUN ============ -->
+  <aside class="sidebar">
+    <section class="win fate-win" id="w-fate" data-title="FATE.exe" data-icon="d20" data-noclose data-nomax>
+      <div class="win-body fate-body">
+        <button class="d20" id="d20" type="button" aria-label="D20 zarını at" aria-describedby="fateResult">
+          <span class="d20-inner">
+            <svg viewBox="0 0 200 200" aria-hidden="true">
+              <defs>
+                <linearGradient id="dgc" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#4c3180"/><stop offset="1" stop-color="#21133b"/>
+                </linearGradient>
+              </defs>
+              <g class="facets">
+                <polygon points="100,14 26,57 100,48" fill="#2a1a48"/>
+                <polygon points="100,14 174,57 100,48" fill="#35225c"/>
+                <polygon points="26,57 50,135 100,48" fill="#24163e"/>
+                <polygon points="26,57 26,143 50,135" fill="#1a0f2e"/>
+                <polygon points="174,57 150,135 100,48" fill="#2e1d50"/>
+                <polygon points="174,57 174,143 150,135" fill="#221539"/>
+                <polygon points="26,143 100,186 50,135" fill="#140b24"/>
+                <polygon points="50,135 100,186 150,135" fill="#1c1032"/>
+                <polygon points="150,135 100,186 174,143" fill="#170d2a"/>
+                <polygon class="center" points="100,48 150,135 50,135" fill="url(#dgc)"/>
+              </g>
+              <polygon class="outline" points="100,14 174,57 174,143 100,186 26,143 26,57" fill="none"/>
+              <text id="d20num" class="num" x="100" y="122" text-anchor="middle">20</text>
+            </svg>
+          </span>
+          <span class="d20-shadow" aria-hidden="true"></span>
+        </button>
+        <div class="fate-result" id="fateResult" aria-live="polite">&gt; click to roll</div>
+        <div class="history">
+          <div class="history-head"><span>ROLL HISTORY.log</span><button type="button" class="mini" data-cmd="fate:clear">clear</button></div>
+          <ol class="history-list" id="history"></ol>
+        </div>
+      </div>
+    </section>
+
+    <nav class="win nav-win" id="w-nav" data-title="C:\NAV" data-icon="folder" data-noclose data-nomax aria-label="Ana gezinme">
+      <div class="win-body">
+        <ul class="nav-list">
+          <li><button type="button" data-view-btn="home"><span class="ni" data-ico="home"></span>Home<span class="caret">&gt;</span></button></li>
+          <li><button type="button" data-view-btn="links"><span class="ni" data-ico="link"></span>Links<span class="caret">&gt;</span></button></li>
+          <li><button type="button" data-view-btn="blog"><span class="ni" data-ico="blog"></span>Blog<span class="caret">&gt;</span></button></li>
+          <li><button type="button" data-view-btn="media"><span class="ni" data-ico="media"></span>Media<span class="caret">&gt;</span></button></li>
+          <li><button type="button" data-view-btn="about"><span class="ni" data-ico="about"></span>About<span class="caret">&gt;</span></button></li>
+        </ul>
+      </div>
+    </nav>
+
+    <section class="win eye-win" id="w-eye" data-title="watcher.sys" data-icon="eye" data-nomax>
+      <div class="win-body">
+        <canvas id="eye" width="472" height="240" aria-hidden="true"></canvas>
+        <div class="eye-cap">// it sees you scrolling</div>
+      </div>
+    </section>
+  </aside>
+
+  <!-- ============ ANA ALAN ============ -->
+  <main id="main">
+    <!-- HOME -->
+    <div class="view" data-view="home">
+      <section class="win profile" id="w-profile" data-title="user://me" data-icon="user">
+        <div class="win-body profile-body">
+          <div class="avatar" id="avatar"></div>
+          <div class="profile-text">
+            <pre class="welcome" id="welcome"></pre>
+            <p class="bio" id="bio"></p>
+            <div class="socials" id="socials"></div>
+          </div>
+          <div class="globe-box">
+            <canvas id="globe" width="400" height="400" aria-hidden="true"></canvas>
+            <div class="globe-cap">NODE_01 · <span class="ok">ONLINE</span></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="cards" id="cards"></div>
+
+      <div class="bottom-row">
+        <section class="win g" id="w-status" data-title="status.log" data-icon="term">
+          <div class="win-body"><ol class="status-log" id="statusLog"></ol></div>
+        </section>
+        <section class="win" id="w-music" data-title="now_playing.mp3" data-icon="music">
+          <div class="win-body" id="music"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- LINKS -->
+    <div class="view" data-view="links" hidden>
+      <section class="win" id="w-links" data-title="Links.exe — C:\ARCHIVE" data-icon="link">
+        <div class="win-body">
+          <div class="lk-toolbar">
+            <label class="search">
+              <span class="ni" data-ico="search"></span>
+              <input id="lkSearch" type="search" placeholder="search links..." aria-label="Bağlantılarda ara" autocomplete="off">
+            </label>
+            <button type="button" class="btn" id="lkEdit" aria-pressed="false">edit mode</button>
+            <span class="lk-admin" hidden>
+              <button type="button" class="btn primary" data-cmd="link:new">+ new</button>
+              <button type="button" class="btn" data-cmd="link:import">import</button>
+              <button type="button" class="btn" data-cmd="link:export">export</button>
+            </span>
+          </div>
+          <p class="lk-hint" id="lkHint" hidden>// Değişiklikler bu tarayıcıda saklanır. Herkes için yayınlamak istediğinde <b>export</b> ile links.json al ve içeriği js/data.js içindeki <code>links</code> listesine yapıştır.</p>
+          <div class="chips" id="lkChips" role="toolbar" aria-label="Kategoriler"></div>
+          <div class="lk-grid" id="lkGrid"></div>
+          <div class="lk-foot" id="lkFoot"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- BLOG -->
+    <div class="view" data-view="blog" hidden>
+      <section class="win" id="w-blog" data-title="Blog.exe — C:\BLOG" data-icon="blog">
+        <div class="win-body" id="blogBody"></div>
+      </section>
+    </div>
+
+    <!-- MEDIA -->
+    <div class="view" data-view="media" hidden>
+      <div class="media-grid" id="mediaGrid"></div>
+    </div>
+
+    <!-- ABOUT -->
+    <div class="view" data-view="about" hidden>
+      <section class="win" id="w-about" data-title="about_me.txt" data-icon="about">
+        <div class="win-body" id="aboutBody"></div>
+      </section>
+      <section class="win" id="w-fatetable" data-title="FATE.exe — results.tbl" data-icon="d20">
+        <div class="win-body" id="fateTable"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- ============ GÖREV ÇUBUĞU ============ -->
+<footer class="taskbar">
+  <button class="start" id="startBtn" type="button" aria-expanded="false" aria-controls="startMenu"><span class="ni" data-ico="d20"></span>Start</button>
+  <div class="quick">
+    <button type="button" class="icon-btn" data-view-btn="home" title="Home"><span class="ni" data-ico="home"></span></button>
+    <button type="button" class="icon-btn" data-view-btn="links" title="Links"><span class="ni" data-ico="link"></span></button>
+    <button type="button" class="icon-btn" data-view-btn="media" title="Media"><span class="ni" data-ico="media"></span></button>
+    <button type="button" class="icon-btn" data-cmd="fate:roll" title="Roll D20 (R)"><span class="ni" data-ico="d20"></span></button>
+  </div>
+  <div class="tasks" id="tasks"></div>
+  <div class="tray"><span id="trayRoll">d20:--</span><time id="clock2"></time></div>
+</footer>
+
+<div class="start-menu win" id="startMenu" hidden>
+  <div class="sm-banner"><span>my_space</span></div>
+  <ul class="sm-list">
+    <li><button type="button" data-view-btn="home"><span class="ni" data-ico="home"></span>Home</button></li>
+    <li><button type="button" data-view-btn="links"><span class="ni" data-ico="link"></span>Links</button></li>
+    <li><button type="button" data-view-btn="blog"><span class="ni" data-ico="blog"></span>Blog</button></li>
+    <li><button type="button" data-view-btn="media"><span class="ni" data-ico="media"></span>Media</button></li>
+    <li><button type="button" data-view-btn="about"><span class="ni" data-ico="about"></span>About</button></li>
+    <li class="sep"></li>
+    <li><button type="button" data-cmd="fate:roll"><span class="ni" data-ico="d20"></span>Roll the D20</button></li>
+    <li><button type="button" data-cmd="toggle:sound"><span class="ni" data-ico="sOn"></span>Sound on/off</button></li>
+    <li><button type="button" data-cmd="sys:shutdown"><span class="ni" data-ico="power"></span>Shut down…</button></li>
+  </ul>
+</div>
+
+<div id="layer"></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
