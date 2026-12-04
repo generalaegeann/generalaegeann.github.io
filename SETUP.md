@@ -15,6 +15,22 @@ Tarayıcıdan doğrudan bu üç siteye bağlanılamaz (CORS + Spotify giriş ger
 Letterboxd bu adımlarla hemen çalışır. TikTok otomatik bulunamazsa Worker'a `TIKTOK_VIDEO_URL`
 değişkeni olarak son videonun adresini yaz (TikTok botlara kapalı olabiliyor).
 
+## 1b) TikTok resmi API (KV ile)
+Worker adresi aşağıda `WORKER` diye geçer (örn. `https://morning-waterfall-d3c3.ege-aksakal31.workers.dev`).
+
+1. **KV oluştur:** Cloudflare → Storage & Databases → **KV** → Create → ad: `my-space-tiktok`
+2. **Worker'a bağla:** Worker → Settings → **Bindings** → Add → KV namespace →
+   Variable name: `TIKTOK_KV`, namespace: `my-space-tiktok` → Deploy
+3. **developers.tiktok.com:** uygulama → **Sandbox** → Login Kit + Display API ekle,
+   scope: `user.info.basic`, `video.list`. Login Kit → Web → **Redirect URI**:
+   `WORKER/tiktok/callback` (birebir aynı, sonda `/` yok). Target users'a kendi hesabını ekle.
+4. **Worker secret'ları:** `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET` (sandbox'taki değerler)
+   ve `ADMIN_KEY` (kendin uydurduğun uzun bir şifre).
+5. `worker.js`'i Worker'a yapıştır → Deploy.
+6. Tarayıcıda aç: `WORKER/tiktok/login?key=ADMIN_KEY` → TikTok'ta izin ver →
+   "✓ TikTok bağlandı" yazısını gör. Token'lar KV'ye kaydedilir ve kendiliğinden yenilenir.
+7. `WORKER/` adresinde `"tiktok": {...}` dolu gelmeli (yanıt 5 dk önbellekte tutulur).
+
 ## 2) Spotify refresh token (bir kere)
 1. developer.spotify.com/dashboard → Create app. Redirect URI: `http://127.0.0.1:8888/callback`
 2. Tarayıcıda aç (CLIENT_ID'yi yaz):

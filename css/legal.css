@@ -1,0 +1,20 @@
+:root {
+  --bg: #050805; --panel: #0B160E; --green: #00FF41; --muted: #A0B8A5;
+  --text: #D6E8DA; --purple: #8B65B8; --line: #22382a;
+  --mono: 'IBM Plex Mono', ui-monospace, Consolas, 'Courier New', monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.7 var(--mono); }
+.wrap { max-width: 760px; margin: 0 auto; padding: 40px 16px 64px; }
+.win { background: var(--panel); border: 1px solid var(--line); }
+.bar { background: var(--purple); color: #fff; padding: 6px 12px; font-weight: 600; }
+.body { padding: 24px; }
+h1 { color: var(--green); font-size: 1.6rem; margin: 0 0 4px; }
+h2 { color: var(--green); font-size: 1.05rem; margin: 28px 0 8px; }
+p, li { color: var(--text); }
+.meta { color: var(--muted); font-size: .85rem; margin: 0 0 20px; }
+a { color: var(--green); }
+ul { padding-left: 20px; }
+footer { margin-top: 24px; font-size: .85rem; color: var(--muted); }
+footer a { margin-right: 16px; }
+@media (max-width: 480px) { .body { padding: 16px; } }
