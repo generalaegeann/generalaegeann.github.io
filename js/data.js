@@ -15,7 +15,7 @@ window.SITE = {
      Worker'ının adresini yaz (kurulum: SETUP.md). Doluysa TikTok son video,
      Letterboxd son log ve Spotify son çalınan şarkı otomatik güncellenir.
      Boşsa aşağıdaki elle girilmiş içerik görünür. */
-  liveApi: "",   // örn: "https://my-space-live.KULLANICI.workers.dev/"
+  liveApi: "https://morning-waterfall-d3c3.ege-aksakal31.workers.dev/",   // örn: "https://my-space-live.KULLANICI.workers.dev/"
 
   /* ---------- PROFİL (user://me penceresi) ---------- */
   profile: {

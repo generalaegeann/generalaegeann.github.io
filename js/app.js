@@ -653,6 +653,9 @@
       const r = await fetch(S.liveApi, { cache: 'no-store' });
       if (!r.ok) return;
       const d = await r.json();
+      const sig = JSON.stringify(d);
+      if (sig === LF.sig) return;
+      LF.sig = sig;
       applyLiveTiktok(d.tiktok);
       applyLiveLetterboxd(d.letterboxd);
       if (d.spotify && d.spotify.track) {
@@ -698,7 +701,7 @@
   function renderMusic() {
     const sp = S.spotify || {}; const np = LF.track || sp.nowPlaying || {};
     const emb = LF.track ? '' : spEmbed(sp.embed);
-    $('#music').innerHTML = emb
+    const html = emb
       ? `<div class="np-label">${BRAND.spotify}<span>${esc(sp.label || 'spotify')}</span></div>${spFrame(emb)}`
       : `<div class="np">
           <div class="cover">${np.cover ? `<img src="${esc(np.cover)}" alt="${esc(np.track || '')} albüm kapağı">` : '<div class="vinyl" aria-hidden="true"><span></span></div>'}</div>
@@ -709,6 +712,7 @@
             <a class="btn" href="${u(np.url || sp.profileUrl)}" target="_blank" rel="noopener">${ico('ext')}open in spotify</a>
           </div>
         </div>`;
+    ['#music', '#musicMedia'].forEach((sel) => { const el = $(sel); if (el) el.innerHTML = html; });
   }
 
   /* ================= RENDER: OTHER VIEWS ================= */
@@ -749,6 +753,9 @@
           <p style="margin:12px 0 0"><a class="btn" href="${u(lb.profileUrl)}" target="_blank" rel="noopener">${ico('ext')}letterboxd profile</a></p>
         </div>
       </section>
+      <section class="win span2" id="w-m-np" data-title="now_playing.mp3" data-icon="music">
+        <div class="win-body" id="musicMedia"></div>
+      </section>
       <section class="win span2" id="w-m-sp" data-title="Spotify — playlists" data-icon="music">
         <div class="win-body">
           <ul class="pl-rows">${pls.map((p) => `<li><a href="${u(p.url)}" target="_blank" rel="noopener">${BRAND.spotify}<span>${esc(p.name)}<small>${esc(p.desc || '')}</small></span></a></li>`).join('') || '<li>// çalma listesi yok</li>'}</ul>
@@ -756,6 +763,7 @@
         </div>
       </section>`;
     chromeAll($('#mediaGrid'));
+    renderMusic();
   }
 
   function renderAbout() {
