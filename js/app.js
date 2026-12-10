@@ -563,15 +563,8 @@
       </section>
       <section class="win card" id="w-lbx" data-title="Letterboxd.exe" data-icon="film">
         <div class="win-body">
-          <div class="card-head"><span class="brand">${BRAND.letterboxd}</span><div><b>last review</b><small>${esc(lb.username || '')}</small></div></div>
-          <div class="review">
-            ${poster(rv)}
-            <div>
-              <div class="rv-title">${esc(rv.film || '—')} <span class="yr">${esc(rv.year || '')}</span></div>
-              <div class="stars" aria-label="${esc(rv.rating ?? 0)} / 5">${stars(rv.rating)}</div>
-              <p class="rv-ex">${rv.excerpt ? `“${esc(rv.excerpt)}”` : ''}</p>
-            </div>
-          </div>
+          <div class="card-head"><span class="brand">${BRAND.letterboxd}</span><div><b>last logged</b><small>${esc(lb.username || '')}</small></div></div>
+          <div class="review${rv.film ? '' : ' empty'}">${rv.film ? `${poster(rv)}<div><div class="rv-title">${esc(rv.film || '—')} <span class="yr">${esc(rv.year || '')}</span></div><div class="stars" aria-label="${esc(rv.rating ?? 0)} / 5">${stars(rv.rating)}</div><p class="rv-ex">${rv.excerpt ? `“${esc(rv.excerpt)}”` : ''}</p></div>` : '<p class="rv-ex">&gt; günlük çekiliyor…</p>'}</div>
           <a class="btn" href="${u(rv.url || lb.profileUrl)}" target="_blank" rel="noopener">${ico('ext')}read review</a>
         </div>
       </section>
@@ -641,6 +634,7 @@
     if (box) {
       const rv = $('.review', box); const btn = $('a.btn', box);
       if (rv) {
+        rv.classList.remove('empty');
         rv.innerHTML = `${poster(r)}
           <div>
             <div class="rv-title">${esc(r.film)} <span class="yr">${esc(r.year || '')}</span></div>
@@ -666,7 +660,40 @@
       }
     } catch (e) { /* ağ hatası: statik kartlar kalır */ }
   }
-  function startLive() { pollLive(); setInterval(pollLive, 60000); }
+  /* Worker yokken Letterboxd günlüğü: herkese açık RSS, CORS proxy üzerinden (en iyi çaba) */
+  async function pollLetterboxdRss() {
+    const user = ((S.letterboxd && S.letterboxd.username) || '').trim();
+    if (!user) return;
+    const rss = `https://letterboxd.com/${encodeURIComponent(user)}/rss/`;
+    const proxies = [
+      (x) => `https://api.allorigins.win/raw?url=${encodeURIComponent(x)}`,
+      (x) => `https://corsproxy.io/?url=${encodeURIComponent(x)}`
+    ];
+    for (const px of proxies) {
+      try {
+        const r = await fetch(px(rss));
+        if (!r.ok) continue;
+        const doc = new DOMParser().parseFromString(await r.text(), 'text/xml');
+        const txt = (it, n) => { const e = it.getElementsByTagName(n)[0]; return e ? e.textContent.trim() : ''; };
+        const list = [...doc.getElementsByTagName('item')].filter((it) => it.getElementsByTagName('letterboxd:filmTitle').length).slice(0, 10).map((it) => {
+          const raw = txt(it, 'description');
+          const h = new DOMParser().parseFromString(raw, 'text/html');
+          const im = h.querySelector('img'); if (im) { const p = im.closest('p'); (p || im).remove(); }
+          let ex = (h.body.textContent || '').replace(/\s+/g, ' ').trim();
+          if (/^Watched on /i.test(ex)) ex = '';
+          const rt = parseFloat(txt(it, 'letterboxd:memberRating'));
+          return { film: txt(it, 'letterboxd:filmTitle'), year: parseInt(txt(it, 'letterboxd:filmYear'), 10) || '', rating: Number.isFinite(rt) ? rt : 0,
+            poster: (raw.match(/<img[^>]+src="([^"]+)"/) || [])[1] || '',
+            url: txt(it, 'link'), excerpt: ex.slice(0, 280), date: txt(it, 'letterboxd:watchedDate') };
+        });
+        if (list.length) { applyLiveLetterboxd(Object.assign({}, list[0], { reviews: list })); return; }
+      } catch (e) { /* sıradaki proxy */ }
+    }
+  }
+  function startLive() {
+    pollLive(); setInterval(pollLive, 60000);
+    if (!S.liveApi) { pollLetterboxdRss(); setInterval(pollLetterboxdRss, 600000); }
+  }
 
   function renderMusic() {
     const sp = S.spotify || {}; const np = LF.track || sp.nowPlaying || {};
@@ -676,8 +703,8 @@
       : `<div class="np">
           <div class="cover">${np.cover ? `<img src="${esc(np.cover)}" alt="${esc(np.track || '')} albüm kapağı">` : '<div class="vinyl" aria-hidden="true"><span></span></div>'}</div>
           <div class="np-info">
-            <div class="np-label">${BRAND.spotify}<span>${esc(LF.track ? (LF.live ? 'now playing' : 'last played') : (sp.label || 'now playing'))}</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
-            <div class="np-track">${esc(np.track || '—')}</div>
+            <div class="np-label">${BRAND.spotify}<span>${esc(LF.track ? (LF.live ? 'now playing' : 'last played') : (np.track ? (sp.label || 'now playing') : 'spotify'))}</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
+            <div class="np-track">${esc(np.track || '// sinyal yok')}</div>
             <div class="np-artist">${esc(np.artist || '')}</div>
             <a class="btn" href="${u(np.url || sp.profileUrl)}" target="_blank" rel="noopener">${ico('ext')}open in spotify</a>
           </div>
@@ -717,7 +744,7 @@
             <li>${poster(r)}<div>
               <div class="rv-title">${safeUrl(r.url) ? `<a href="${u(r.url)}" target="_blank" rel="noopener">${esc(r.film)}</a>` : esc(r.film)} <span class="yr">${esc(r.year || '')}</span></div>
               <div class="stars">${stars(r.rating)}</div><span class="d">${esc(r.date || '')}</span>
-              <p>${esc(r.excerpt || '')}</p></div></li>`).join('') || '<li>// henüz inceleme yok</li>'}
+              <p>${esc(r.excerpt || '')}</p></div></li>`).join('') || '<li class="empty">&gt; günlük çekiliyor…</li>'}
           </ul>
           <p style="margin:12px 0 0"><a class="btn" href="${u(lb.profileUrl)}" target="_blank" rel="noopener">${ico('ext')}letterboxd profile</a></p>
         </div>

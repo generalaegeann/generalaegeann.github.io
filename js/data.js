@@ -22,7 +22,7 @@ window.SITE = {
     name: "user",
     avatar: "img/avatar.png",
     welcome: "// welcome\nmy digital space.\n\nfilmler, oyunlar, yazılar, rastgele düşünceler\nve internetin geri kalanı...",
-    bio: "Burası kendini tanıttığın kısa açıklama. İki üç cümle yeterli: ne izlersin, ne oynarsın, internette nerede takılırsın.",
+    bio: "Merhaba ben Ege Aksakal (general aegean). Celal Bayar Üniversitesi'nde gıda mühendisliği okuyorum. Burada benim linklerimi ve postlarımı depoluyorum. Tamamen deneysel bir şey yapıyorum.",
     about: [
       "Merhaba ben Ege Aksakal (general aegean). Celal Bayar Üniversitesi'nde gıda mühendisliği okuyorum. Burada benim linklerimi ve postlarımı depoluyorum. Tamamen deneysel bir şey yapıyorum.",
       "Filmler, oyunlar, müzik ve internetin tuhaf köşeleri hakkında topladığım her şey burada duruyor."
@@ -31,7 +31,7 @@ window.SITE = {
       ["os", "my_space.exe v1.0"],
       ["location", "somewhere on the internet"],
       ["currently", "izliyor / oynuyor / dinliyor"],
-      ["favorite die", "d20 (tek ve gerçek)"]
+      ["favorite die", "d20 & d10"]
     ]
   },
 
@@ -50,10 +50,10 @@ window.SITE = {
     username: "@generalaegean",
     profileUrl: "https://www.tiktok.com/@generalaegean",
     latest: {
-      caption: "Son videonun açıklaması buraya gelecek.",
+      caption: "",
       cover: "",                      // son videonun kapak görseli
       url: "https://www.tiktok.com/@generalaegean", // son videonun bağlantısı
-      date: "2026-11-28"
+      date: ""
     }
   },
 
@@ -75,7 +75,7 @@ window.SITE = {
     profileUrl: "https://open.spotify.com/user/11178690426",
     embed: "",
     label: "now playing",
-    nowPlaying: { track: "Track Name", artist: "Artist Name", cover: "", url: "https://open.spotify.com/" },
+    nowPlaying: { track: "", artist: "", cover: "", url: "https://open.spotify.com/" },
     playlists: [
       { name: "late night signal", desc: "gece 3 kodlama müzikleri", url: "https://open.spotify.com/", embed: "" },
       { name: "rainy terminal", desc: "yağmurlu günler için", url: "https://open.spotify.com/", embed: "" }
@@ -104,7 +104,7 @@ window.SITE = {
      icon: tiktok, letterboxd, spotify, youtube, instagram, x, steam,
            github — ya da bir görsel adresi — ya da boş (harf ikonu)
      fav: true ise favorilerde ve ana sayfa kartında görünür */
-  categories: ["Social", "Gaming", "Movies", "Music", "Reading", "Tools", "Websites", "Other"],
+  categories: ["Social", "Gaming", "Movies", "Music", "Reading"],
   links: [
     { name: "TikTok",           url: "https://www.tiktok.com/@generalaegean",   category: "Social",   icon: "tiktok",     fav: true },
     { name: "Instagram",        url: "https://www.instagram.com/ege_aksakal/",  category: "Social",   icon: "instagram",  fav: true },
@@ -117,8 +117,7 @@ window.SITE = {
     { name: "Serializd",        url: "https://www.serializd.com/user/generalaegean/profile", category: "Movies", icon: "" },
     { name: "MyAnimeList",      url: "https://myanimelist.net/profile/generalaegean", category: "Movies", icon: "", fav: true },
     { name: "Spotify",          url: "https://open.spotify.com/user/11178690426", category: "Music",    icon: "spotify",    fav: true },
-    { name: "League of Comic Geeks", url: "https://leagueofcomicgeeks.com/profile/generalaegean/collection", category: "Reading", icon: "" },
-    { name: "Wikipedia",        url: "https://www.wikipedia.org/",              category: "Websites", icon: "" }
+    { name: "League of Comic Geeks", url: "https://leagueofcomicgeeks.com/profile/generalaegean/collection", category: "Reading", icon: "" }
   ],
 
   /* ---------- FATE.exe içerik havuzları ---------- */
