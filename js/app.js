@@ -551,7 +551,7 @@
     $('#cards').innerHTML = `
       <section class="win card" id="w-tiktok" data-title="TikTok.exe" data-icon="play">
         <div class="win-body">
-          <div class="card-head"><span class="brand">${BRAND.tiktok}</span><div><b>latest post</b><small>${esc(tt.username || '')}</small></div></div>
+          <div class="card-head"><span class="brand">${BRAND.tiktok}</span><div><b>${lt.pinned ? 'pinned post' : 'latest post'}</b><small>${esc(tt.username || '')}</small></div></div>
           <a class="thumb${lt.cover ? '' : ' noise'}" href="${u(lt.url || tt.profileUrl)}" target="_blank" rel="noopener" aria-label="Son TikTok videosunu aç">
             ${lt.cover ? `<img src="${esc(lt.cover)}" alt="" loading="lazy">` : ''}
             <span class="play">${ico('play')}</span>
@@ -569,7 +569,7 @@
             <div>
               <div class="rv-title">${esc(rv.film || '—')} <span class="yr">${esc(rv.year || '')}</span></div>
               <div class="stars" aria-label="${esc(rv.rating ?? 0)} / 5">${stars(rv.rating)}</div>
-              <p class="rv-ex">“${esc(rv.excerpt || '')}”</p>
+              <p class="rv-ex">${rv.excerpt ? `“${esc(rv.excerpt)}”` : ''}</p>
             </div>
           </div>
           <a class="btn" href="${u(rv.url || lb.profileUrl)}" target="_blank" rel="noopener">${ico('ext')}read review</a>
@@ -582,9 +582,7 @@
             ? `<p><b style="color:var(--text)">${esc(latestPost.title)}</b><br>${esc(latestPost.excerpt || '')}</p>`
             : ''}
           <ul class="folders">
-            <li><span class="ni">${ico('folder')}</span>Thoughts<span class="c">${typeCount('thoughts')}</span></li>
-            <li><span class="ni">${ico('folder')}</span>Reviews<span class="c">${typeCount('reviews')}</span></li>
-            <li><span class="ni">${ico('folder')}</span>Journal<span class="c">${typeCount('journal')}</span></li>
+            <li><span class="ni">${ico('folder')}</span>(yakında...)</li>
           </ul>
           ${latestPost ? '' : '<p class="soon">&gt; compiling thoughts<span class="cursor" aria-hidden="true"></span></p>'}
           <button type="button" class="btn" data-view-btn="blog">${ico('blog')}open blog</button>
@@ -630,23 +628,30 @@
       if (t.date) { if (!st) { st = document.createElement('span'); st.className = 'stamp'; a.append(st); } st.textContent = t.date; }
     }
     if (p) p.textContent = t.caption || '';
+    const h = $('.card-head b', box); if (h) h.textContent = t.pinned ? 'pinned post' : 'latest post';
+    renderMedia();
   }
-  function applyLiveLetterboxd(r) {
-    if (!r || !r.film) return;
+  function applyLiveLetterboxd(d) {
+    if (!d || !d.film) return;
     const lb = (S.letterboxd = S.letterboxd || {});
-    lb.reviews = [r].concat((lb.reviews || []).filter((x) => x.film !== r.film));
-    const box = $('#w-lbx .win-body'); if (!box) return;
-    const rv = $('.review', box); const btn = $('a.btn', box);
-    if (rv) {
-      rv.innerHTML = `${poster(r)}
-        <div>
-          <div class="rv-title">${esc(r.film)} <span class="yr">${esc(r.year || '')}</span></div>
-          <div class="stars" aria-label="${esc(r.rating ?? 0)} / 5">${stars(r.rating)}</div>
-          ${r.excerpt ? `<p class="rv-ex">“${esc(r.excerpt)}”</p>` : `<p class="rv-ex">${esc(r.date || '')}</p>`}
-        </div>`;
+    const list = Array.isArray(d.reviews) && d.reviews.length ? d.reviews : [d];
+    lb.reviews = list;
+    const r = list[0];
+    const box = $('#w-lbx .win-body');
+    if (box) {
+      const rv = $('.review', box); const btn = $('a.btn', box);
+      if (rv) {
+        rv.innerHTML = `${poster(r)}
+          <div>
+            <div class="rv-title">${esc(r.film)} <span class="yr">${esc(r.year || '')}</span></div>
+            <div class="stars" aria-label="${esc(r.rating ?? 0)} / 5">${stars(r.rating)}</div>
+            <p class="rv-ex">${r.excerpt ? `“${esc(r.excerpt)}”` : esc(r.date || '')}</p>
+          </div>`;
+      }
+      if (btn && safeUrl(r.url)) btn.href = r.url;
+      const h = $('.card-head b', box); if (h) h.textContent = 'last logged';
     }
-    if (btn && safeUrl(r.url)) btn.href = r.url;
-    const h = $('.card-head b', box); if (h) h.textContent = 'last logged';
+    renderMedia();
   }
   async function pollLive() {
     if (!S.liveApi) return;
@@ -682,9 +687,8 @@
   /* ================= RENDER: OTHER VIEWS ================= */
   function renderBlog() {
     const posts = (S.blog && S.blog.posts) || [];
-    const types = [['thoughts', 'Thoughts', 'kısa düşünceler'], ['reviews', 'Reviews', 'film, oyun, kitap'], ['journal', 'Journal', 'uzun kişisel yazılar']];
-    $('#blogBody').innerHTML = `<div class="blog-dirs">${types.map(([k, n, d]) => `
-        <div class="dir-card"><span class="ni">${ico('folder')}</span><b>${n}</b><small>${d}</small><span class="c">${posts.filter((p) => p.type === k).length} post(s)</span></div>`).join('')}
+    $('#blogBody').innerHTML = `<div class="blog-dirs">
+        <div class="dir-card"><span class="ni">${ico('folder')}</span><b>(yakında...)</b></div>
       </div>`
       + (posts.length
         ? `<ul class="post-list">${posts.map((p) => `<li><span class="pl-d">${esc(p.date)}</span>${safeUrl(p.url) ? `<a href="${u(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>` : `<b>${esc(p.title)}</b>`}<span class="pl-t">${esc(p.type)}</span><p>${esc(p.excerpt)}</p></li>`).join('')}</ul>`
@@ -699,7 +703,7 @@
     $('#mediaGrid').innerHTML = `
       <section class="win" id="w-m-tt" data-title="TikTok.exe — feed" data-icon="play">
         <div class="win-body card" style="display:flex;flex-direction:column;gap:10px">
-          <div class="card-head"><span class="brand">${BRAND.tiktok}</span><div><b>${esc(tt.username || '')}</b><small>latest post · ${esc(lt.date || '')}</small></div></div>
+          <div class="card-head"><span class="brand">${BRAND.tiktok}</span><div><b>${esc(tt.username || '')}</b><small>${lt.pinned ? 'pinned post' : 'latest post'} · ${esc(lt.date || '')}</small></div></div>
           <a class="thumb${lt.cover ? '' : ' noise'}" href="${u(lt.url || tt.profileUrl)}" target="_blank" rel="noopener" aria-label="Son TikTok videosunu aç">
             ${lt.cover ? `<img src="${esc(lt.cover)}" alt="" loading="lazy">` : ''}<span class="play">${ico('play')}</span>
           </a>

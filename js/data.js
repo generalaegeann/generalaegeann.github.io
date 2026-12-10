@@ -15,16 +15,16 @@ window.SITE = {
      Worker'ının adresini yaz (kurulum: SETUP.md). Doluysa TikTok son video,
      Letterboxd son log ve Spotify son çalınan şarkı otomatik güncellenir.
      Boşsa aşağıdaki elle girilmiş içerik görünür. */
-  liveApi: "https://morning-waterfall-d3c3.ege-aksakal31.workers.dev/",
+  liveApi: "",   // örn: "https://my-space-live.KULLANICI.workers.dev/"
 
   /* ---------- PROFİL (user://me penceresi) ---------- */
   profile: {
     name: "user",
-    avatar: "",                       // örn: "img/avatar.png"
+    avatar: "img/avatar.png",
     welcome: "// welcome\nmy digital space.\n\nfilmler, oyunlar, yazılar, rastgele düşünceler\nve internetin geri kalanı...",
     bio: "Burası kendini tanıttığın kısa açıklama. İki üç cümle yeterli: ne izlersin, ne oynarsın, internette nerede takılırsın.",
     about: [
-      "Merhaba! Burası benim dijital masaüstüm. Bu metni js/data.js içinden değiştirebilirsin.",
+      "Merhaba ben Ege Aksakal (general aegean). Celal Bayar Üniversitesi'nde gıda mühendisliği okuyorum. Burada benim linklerimi ve postlarımı depoluyorum. Tamamen deneysel bir şey yapıyorum.",
       "Filmler, oyunlar, müzik ve internetin tuhaf köşeleri hakkında topladığım her şey burada duruyor."
     ],
     facts: [
@@ -63,16 +63,7 @@ window.SITE = {
   letterboxd: {
     username: "generalaegean",
     profileUrl: "https://letterboxd.com/generalaegean/",
-    reviews: [
-      { film: "Stalker", year: 1979, rating: 4.5, poster: "", url: "https://letterboxd.com/",
-        excerpt: "Örnek inceleme. Kendi Letterboxd incelemenden kısa bir alıntıyla değiştir.", date: "2026-11-30" },
-      { film: "Paprika", year: 2006, rating: 4, poster: "", url: "https://letterboxd.com/",
-        excerpt: "Örnek inceleme metni.", date: "2026-11-21" },
-      { film: "The Matrix", year: 1999, rating: 5, poster: "", url: "https://letterboxd.com/",
-        excerpt: "Örnek inceleme metni.", date: "2026-11-10" },
-      { film: "Perfect Blue", year: 1997, rating: 4.5, poster: "", url: "https://letterboxd.com/",
-        excerpt: "Örnek inceleme metni.", date: "2026-10-29" }
-    ]
+    reviews: []   // Worker açıkken otomatik Letterboxd günlüğünden dolar
   },
 
   /* ---------- Spotify ----------
@@ -121,15 +112,12 @@ window.SITE = {
     { name: "Steam",            url: "https://steamcommunity.com/profiles/76561198416405256/", category: "Gaming", icon: "steam", fav: true },
     { name: "Backloggd",        url: "https://backloggd.com/u/general_aegean/", category: "Gaming",   icon: "",           fav: true },
     { name: "BoardGameGeek",    url: "https://boardgamegeek.com/profile/General_aegean/games", category: "Gaming", icon: "" },
-    { name: "itch.io",          url: "https://itch.io/",                        category: "Gaming",   icon: "" },
     { name: "Letterboxd",       url: "https://letterboxd.com/generalaegean/",   category: "Movies",   icon: "letterboxd", fav: true },
     { name: "IMDb",             url: "https://www.imdb.com/user/p.vnxbwoidyfarpfuariglrhghuq", category: "Movies", icon: "" },
     { name: "Serializd",        url: "https://www.serializd.com/user/generalaegean/profile", category: "Movies", icon: "" },
     { name: "MyAnimeList",      url: "https://myanimelist.net/profile/generalaegean", category: "Movies", icon: "", fav: true },
     { name: "Spotify",          url: "https://open.spotify.com/user/11178690426", category: "Music",    icon: "spotify",    fav: true },
     { name: "League of Comic Geeks", url: "https://leagueofcomicgeeks.com/profile/generalaegean/collection", category: "Reading", icon: "" },
-    { name: "Goodreads",        url: "https://www.goodreads.com/",              category: "Reading",  icon: "" },
-    { name: "Internet Archive", url: "https://archive.org/",                    category: "Websites", icon: "" },
     { name: "Wikipedia",        url: "https://www.wikipedia.org/",              category: "Websites", icon: "" }
   ],
 
