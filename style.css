@@ -817,3 +817,89 @@ body.alt-reality #rain { filter: hue-rotate(250deg) saturate(1.4); }
 /* boş durumlar */
 .review.empty { display: block; }
 .diary li.empty { display: block; color: var(--muted); padding-bottom: 0; border-bottom: 0; }
+
+
+/* ================================================================
+   GÜNDÜZ MODU — html[data-theme="day"]
+   siyahlar beyaza, mor daha vurgulu. Gece modu hiç değişmez.
+   ================================================================ */
+html[data-theme="day"] {
+  --bg: #ffffff; --panel: #f6f1ff; --panel2: #ece2ff; --well: #ffffff;
+  --green: #0a7d2c; --green2: #14883a; --muted: #5f4f80; --text: #1c1233;
+  --purple: #7a3ff0; --purple-d: #4a1fb0; --orange: #c2410c; --red: #d4271a;
+  --hi: #ffffff; --lo: #a58fd6; --line: #cdbcf0;
+  color-scheme: light;
+}
+html[data-theme="day"] ::selection { background: var(--purple); color: #fff; }
+html[data-theme="day"] a:hover { color: var(--purple); }
+html[data-theme="day"] code, html[data-theme="day"] kbd { color: var(--purple-d); }
+html[data-theme="day"] #rain { opacity: .4; }
+html[data-theme="day"] .crt { background: repeating-linear-gradient(to bottom, transparent 0 2px, rgba(74,31,176,.05) 2px 3px); }
+html[data-theme="day"] .crt::after { background: radial-gradient(ellipse at center, transparent 65%, rgba(74,31,176,.12) 100%); }
+
+html[data-theme="day"] .menubar {
+  background: linear-gradient(#f1e8ff, #dccbfc);
+  border-bottom: 2px solid #4a1fb0;
+  box-shadow: inset 0 1px 0 #fff, 0 1px 0 rgba(122,63,240,.35);
+}
+html[data-theme="day"] .mb-brand { color: var(--purple-d); text-shadow: none; }
+html[data-theme="day"] .mb-avatar { border-color: var(--purple); }
+html[data-theme="day"] .menu > button { color: var(--purple-d); }
+html[data-theme="day"] #clock { color: var(--purple-d); }
+html[data-theme="day"] .icon-btn { color: var(--purple-d); }
+html[data-theme="day"] .icon-btn:hover { border-color: var(--purple); color: var(--purple); }
+html[data-theme="day"] .icon-btn[aria-pressed="true"] { color: var(--purple); }
+html[data-theme="day"] .dropdown { box-shadow: 4px 4px 0 rgba(74,31,176,.35); }
+html[data-theme="day"] .dropdown button:hover, html[data-theme="day"] .dropdown button:focus-visible,
+html[data-theme="day"] .sm-list button:hover, html[data-theme="day"] .sm-list button:focus-visible { background: var(--purple); color: #fff; }
+html[data-theme="day"] .dropdown button:hover kbd, html[data-theme="day"] .sm-list button:hover .ni { color: #fff; }
+
+html[data-theme="day"] .win { box-shadow: 0 0 0 1px #4a1fb0, 6px 6px 0 rgba(122,63,240,.35); }
+html[data-theme="day"] .titlebar { background: linear-gradient(90deg, #4a1fb0, #7a3ff0 60%, #9a6bff); }
+html[data-theme="day"] .win.g > .titlebar { background: linear-gradient(90deg, #3a1590, #6a2fe0 60%, #4a1fb0); }
+html[data-theme="day"] .win-body { border-top-color: #4a1fb0; }
+
+html[data-theme="day"] .btn { background: #efe6ff; }
+html[data-theme="day"] .btn:hover { color: var(--purple-d); background: #e0d0ff; }
+html[data-theme="day"] .btn[aria-pressed="true"] { background: #d9c6ff; color: var(--purple-d); }
+html[data-theme="day"] .btn.primary { background: var(--purple); color: #fff; }
+html[data-theme="day"] .btn.primary:hover { background: var(--purple-d); }
+html[data-theme="day"] .lk-actions button { background: #efe6ff; }
+
+html[data-theme="day"] .welcome { color: var(--purple-d); text-shadow: none; }
+html[data-theme="day"] .welcome .cm { color: var(--green); }
+html[data-theme="day"] .bio { color: var(--text); }
+html[data-theme="day"] .chip { border-color: var(--line); }
+html[data-theme="day"] .chip:hover { border-color: var(--purple); color: var(--purple); }
+html[data-theme="day"] .fate-result { color: var(--purple-d); text-shadow: none; }
+
+html[data-theme="day"] .nav-list button:hover, html[data-theme="day"] .mini-grid a:hover,
+html[data-theme="day"] .lk:hover { background: #e8dcff; color: var(--purple-d); }
+html[data-theme="day"] .nav-list button[aria-current="page"] { background: var(--purple); color: #fff; }
+html[data-theme="day"] .nav-list button[aria-current="page"] .ni,
+html[data-theme="day"] .nav-list button[aria-current="page"] .caret { color: #fff; }
+html[data-theme="day"] .chip-btn[aria-pressed="true"] { background: var(--purple); border-color: var(--purple); color: #fff; }
+
+html[data-theme="day"] .history-list .h-t, html[data-theme="day"] .history-list .h-empty,
+html[data-theme="day"] .eye-cap, html[data-theme="day"] .folders span.c, html[data-theme="day"] .status-log .ts,
+html[data-theme="day"] .search input::placeholder, html[data-theme="day"] .chip-btn span,
+html[data-theme="day"] .lk-cat, html[data-theme="day"] .lk-actions .grip, html[data-theme="day"] .lk-empty,
+html[data-theme="day"] .lk-foot, html[data-theme="day"] .dir-card span.c, html[data-theme="day"] .post-list .pl-d,
+html[data-theme="day"] .diary .d, html[data-theme="day"] .fate-item.empty, html[data-theme="day"] .nav-list .caret,
+html[data-theme="day"] .form small { color: #7d6aa6; }
+html[data-theme="day"] .lk-ico { color: #fff; }
+
+html[data-theme="day"] .thumb .play { background: rgba(255,255,255,.88); border-color: var(--purple); color: var(--purple-d); }
+
+html[data-theme="day"] .taskbar {
+  background: linear-gradient(#f1e8ff, #dccbfc);
+  border-top: 2px solid #4a1fb0; box-shadow: 0 -1px 0 #fff;
+}
+html[data-theme="day"] .start { background: #f6f1ff; color: var(--purple-d); }
+html[data-theme="day"] .start:hover { color: var(--purple); }
+html[data-theme="day"] .start[aria-expanded="true"] { background: #e0d0ff; }
+html[data-theme="day"] .quick { border-left-color: #fff; border-right-color: var(--line); }
+html[data-theme="day"] .task { background: #efe6ff; }
+html[data-theme="day"] .start-menu { box-shadow: 0 0 0 1px #4a1fb0, 10px 10px 0 rgba(74,31,176,.35); }
+
+html[data-theme="day"] #globe, html[data-theme="day"] #eye { filter: hue-rotate(140deg) saturate(1.3) brightness(.85); }

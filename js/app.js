@@ -628,7 +628,8 @@
     if (!d || !d.film) return;
     const lb = (S.letterboxd = S.letterboxd || {});
     const list = Array.isArray(d.reviews) && d.reviews.length ? d.reviews : [d];
-    lb.reviews = list;
+    lb.reviews = list.slice(0, 5);
+    if (lb.reviews.length < 2 && !LF.rssTried) { LF.rssTried = true; pollLetterboxdRss(); }
     const r = list[0];
     const box = $('#w-lbx .win-body');
     if (box) {
@@ -678,7 +679,7 @@
         if (!r.ok) continue;
         const doc = new DOMParser().parseFromString(await r.text(), 'text/xml');
         const txt = (it, n) => { const e = it.getElementsByTagName(n)[0]; return e ? e.textContent.trim() : ''; };
-        const list = [...doc.getElementsByTagName('item')].filter((it) => it.getElementsByTagName('letterboxd:filmTitle').length).slice(0, 10).map((it) => {
+        const list = [...doc.getElementsByTagName('item')].filter((it) => it.getElementsByTagName('letterboxd:filmTitle').length).slice(0, 5).map((it) => {
           const raw = txt(it, 'description');
           const h = new DOMParser().parseFromString(raw, 'text/html');
           const im = h.querySelector('img'); if (im) { const p = im.closest('p'); (p || im).remove(); }
@@ -1328,6 +1329,24 @@
   }
 
   /* ================= CANVAS: RAIN / GLOBE / EYE ================= */
+  /* ---------------- tema: gece / gündüz ---------------- */
+  const isDay = () => document.documentElement.dataset.theme === 'day';
+  const bgFill = () => (isDay() ? '#ffffff' : '#050805');
+  const ICON_MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+  const ICON_SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  function setTheme(t, save = true) {
+    document.documentElement.dataset.theme = t === 'day' ? 'day' : 'night';
+    if (save) store.set('myspace.theme', t === 'day' ? 'day' : 'night');
+    const b = $('#themeBtn');
+    if (b) {
+      b.innerHTML = isDay() ? ICON_SUN : ICON_MOON;
+      const tip = isDay() ? 'Gece moduna geç' : 'Gündüz moduna geç';
+      b.setAttribute('aria-label', tip); b.title = tip; b.setAttribute('aria-pressed', String(isDay()));
+    }
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = bgFill();
+    try { Rain.reset(); } catch (e) { /* Rain henüz hazır değil */ }
+  }
+
   const Rain = (() => {
     const c = $('#rain'); const ctx = c.getContext('2d');
     const glyphs = 'ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎ0123456789ABCDEF:<>*+=/'.split('');
@@ -1340,17 +1359,19 @@
       c.style.width = `${w}px`; c.style.height = `${h}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       drops = Array.from({ length: Math.ceil(w / fs) }, () => Math.random() * -h / fs);
-      ctx.fillStyle = '#050805'; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = bgFill(); ctx.fillRect(0, 0, w, h);
       if (reduced()) { for (let i = 0; i < 60; i++) step(); }
     }
     function step() {
-      ctx.fillStyle = 'rgba(5,8,5,0.13)';
+      ctx.fillStyle = isDay() ? 'rgba(255,255,255,0.13)' : 'rgba(5,8,5,0.13)';
       ctx.fillRect(0, 0, w, h);
       ctx.font = `${fs}px VT323, monospace`;
       for (let i = 0; i < drops.length; i++) {
         const y = drops[i] * fs;
         const r = Math.random();
-        ctx.fillStyle = r < 0.035 ? '#c8ffd6' : r < 0.55 ? '#00FF41' : '#39B95D';
+        ctx.fillStyle = isDay()
+          ? (r < 0.035 ? '#3b1a8f' : r < 0.55 ? '#7a3ff0' : '#a77bf7')
+          : (r < 0.035 ? '#c8ffd6' : r < 0.55 ? '#00FF41' : '#39B95D');
         ctx.fillText(glyphs[Math.floor(Math.random() * glyphs.length)], i * fs, y);
         if (y > h && Math.random() > 0.975) drops[i] = 0;
         drops[i] += 1;
@@ -1364,6 +1385,7 @@
     }
     return {
       init() { resize(); addEventListener('resize', resize); requestAnimationFrame(loop); },
+      reset() { ctx.fillStyle = bgFill(); ctx.fillRect(0, 0, w, h); },
       pause() { paused = true; },
       resume() { paused = false; }
     };
@@ -1542,6 +1564,8 @@
     bindGlobal();
     bindLinks();
     Rain.init();
+    setTheme(store.get('myspace.theme', 'night'), false);
+    $('#themeBtn').addEventListener('click', () => setTheme(isDay() ? 'night' : 'day'));
     Die3D.init();
     initGlobe();
     initEye();
