@@ -658,7 +658,7 @@
       if (sig === LF.sig) return;
       LF.sig = sig;
       applyLiveTiktok(d.tiktok);
-      applyLiveLetterboxd(d.letterboxd);
+      if (!S.letterboxdApi) applyLiveLetterboxd(d.letterboxd);
       if (d.spotify && d.spotify.track) {
         LF.live = !!d.spotify.live; LF.track = d.spotify; renderMusic();
       }
@@ -694,9 +694,22 @@
       } catch (e) { /* sıradaki proxy */ }
     }
   }
+  async function pollLetterboxdApi() {
+    try {
+      const r = await fetch(S.letterboxdApi, { cache: 'no-store' });
+      if (!r.ok) return;
+      const d = await r.json();
+      const sig = JSON.stringify(d);
+      if (sig === LF.lbSig) return;
+      LF.lbSig = sig;
+      LF.rssTried = true;
+      applyLiveLetterboxd(d);
+    } catch (e) { /* ağ hatası: eski liste kalır */ }
+  }
   function startLive() {
     pollLive(); setInterval(pollLive, 60000);
-    if (!S.liveApi) { pollLetterboxdRss(); setInterval(pollLetterboxdRss, 600000); }
+    if (S.letterboxdApi) { pollLetterboxdApi(); setInterval(pollLetterboxdApi, 300000); }
+    else if (!S.liveApi) { pollLetterboxdRss(); setInterval(pollLetterboxdRss, 600000); }
   }
 
   function renderMusic() {

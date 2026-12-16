@@ -16,6 +16,8 @@ window.SITE = {
      Letterboxd son log ve Spotify son çalınan şarkı otomatik güncellenir.
      Boşsa aşağıdaki elle girilmiş içerik görünür. */
   liveApi: "https://morning-waterfall-d3c3.ege-aksakal31.workers.dev/",   // örn: "https://my-space-live.KULLANICI.workers.dev/"
+  /* Letterboxd günlüğü (son 5 film) için ayrı Worker adresi — letterboxd-worker.js */
+  letterboxdApi: "",
 
   /* ---------- PROFİL (user://me penceresi) ---------- */
   profile: {
